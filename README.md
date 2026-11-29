@@ -43,7 +43,14 @@ npm run deploy
 https://toxic-wolf-killer.<你的子網域>.workers.dev
 ```
 
-WebSocket 端點：
+**目前已部署（此帳號）：**
+
+```text
+https://toxic-wolf-killer.kenneth-grbo.workers.dev
+wss://toxic-wolf-killer.kenneth-grbo.workers.dev/ws?room=1234
+```
+
+WebSocket 端點格式：
 
 ```text
 wss://toxic-wolf-killer.<你的子網域>.workers.dev/ws?room=1234
