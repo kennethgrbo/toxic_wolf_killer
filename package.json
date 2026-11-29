@@ -1,0 +1,14 @@
+{
+  "name": "toxic-wolf-killer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "電子法官：面殺狼人殺 — Cloudflare Workers + Durable Objects",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

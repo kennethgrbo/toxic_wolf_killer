@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Toxic Wolf Killer · 電子法官</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #0b0c10;
+      --bg1: #1f2833;
+      --gold: #c5a059;
+      --gold-dim: #8a7040;
+      --blood: #8b0000;
+      --blood-glow: #c41e1e;
+      --mist: #c5c6c7;
+      --text: #e8e6e3;
+      --panel: rgba(15, 18, 24, 0.88);
+      --glow: 0 0 12px rgba(197, 160, 89, 0.35);
+      --font-display: "Cinzel", "Noto Serif TC", serif;
+      --font-body: "Noto Serif TC", "Cinzel", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(ellipse at 50% 0%, #1a2230 0%, var(--bg0) 55%, #050608 100%);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 80%, rgba(139, 0, 0, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(197, 160, 89, 0.08), transparent 35%),
+        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px);
+      z-index: 0;
+    }
+
+    #app { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+
+    .metal-border {
+      border: 1px solid var(--gold-dim);
+      box-shadow: var(--glow), inset 0 0 20px rgba(197, 160, 89, 0.06);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+    }
+
+    button, .btn {
+      font-family: var(--font-display);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #2a2010 0%, #12151c 100%);
+      color: var(--gold);
+      padding: 0.65rem 1.1rem;
+      border-radius: 2px;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      transition: box-shadow 0.2s, transform 0.15s, background 0.2s;
+      box-shadow: var(--glow);
+    }
+    button:hover:not(:disabled), .btn:hover {
+      box-shadow: 0 0 18px rgba(197, 160, 89, 0.55);
+      transform: translateY(-1px);
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    button.danger {
+      border-color: var(--blood-glow);
+      color: #ffb4b4;
+      background: linear-gradient(180deg, #3a1010 0%, #120808 100%);
+      box-shadow: 0 0 12px rgba(139, 0, 0, 0.45);
+    }
+    button.primary {
+      background: linear-gradient(180deg, #5a1820 0%, #1a0808 100%);
+      border-color: var(--blood-glow);
+      color: #f0d9a0;
+    }
+
+    input {
+      font-family: var(--font-body);
+      background: #0a0d12;
+      border: 1px solid var(--gold-dim);
+      color: var(--text);
+      padding: 0.7rem 0.9rem;
+      border-radius: 2px;
+      width: 100%;
+      outline: none;
+    }
+    input:focus { border-color: var(--gold); box-shadow: var(--glow); }
+
+    /* ── Login ── */
+    #screen-login {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      padding: 2rem 1.75rem 1.75rem;
+      position: relative;
+      animation: fadeRise 0.7s ease-out;
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 10%; right: 10%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5vw, 2.1rem);
+      color: var(--gold);
+      text-shadow: 0 0 24px rgba(197, 160, 89, 0.4);
+      line-height: 1.2;
+    }
+    .brand p {
+      margin-top: 0.5rem;
+      color: var(--mist);
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+    .field { margin-bottom: 1rem; }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--gold-dim);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.08em;
+      font-family: var(--font-display);
+    }
+    .login-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+    .login-actions button { flex: 1; }
+    .lang-toggle {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      z-index: 10;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.7rem;
+    }
+    .hint { font-size: 0.75rem; color: #8a9099; margin-top: 0.75rem; line-height: 1.4; }
+    .error-banner {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--blood);
+      color: #ffb4b4;
+      font-size: 0.85rem;
+      background: rgba(139, 0, 0, 0.2);
+    }
+    .error-banner.show { display: block; animation: shake 0.35s ease; }
+
+    /* ── Game shell ── */
+    #screen-game { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    #screen-game.active { display: flex; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--gold-dim);
+      background: rgba(8, 10, 14, 0.92);
+      flex-wrap: wrap;
+    }
+    .topbar .room {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+    .topbar .phase {
+      color: var(--mist);
+      font-size: 0.85rem;
+    }
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      max-width: 100%;
+    }
+    .chip {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.45rem;
+      border: 1px solid var(--gold-dim);
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .chip .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      box-shadow: 0 0 6px currentColor;
+    }
+    .chip.dead { opacity: 0.45; text-decoration: line-through; }
+    .chip.offline { opacity: 0.55; border-style: dashed; }
+
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr minmax(260px, 340px);
+      min-height: 0;
+    }
+    @media (max-width: 800px) {
+      .main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+      .side { max-height: 42vh; }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 0;
+      border-right: 1px solid var(--gold-dim);
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: linear-gradient(90deg, #121820 0%, #0e1218 48%, #151018 52%, #1a1214 100%);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .zone-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+    }
+    .zone-labels span {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 0.75rem;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: rgba(197, 160, 89, 0.45);
+      text-transform: uppercase;
+    }
+    .dpad {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-areas:
+        ". up ."
+        "left . right"
+        ". down .";
+      gap: 0.25rem;
+      opacity: 0.9;
+    }
+    .dpad button {
+      width: 44px; height: 44px; padding: 0;
+      font-size: 1rem;
+    }
+    .dpad .up { grid-area: up; }
+    .dpad .down { grid-area: down; }
+    .dpad .left { grid-area: left; }
+    .dpad .right { grid-area: right; }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: rgba(8, 10, 14, 0.85);
+    }
+    .side-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .panel {
+      padding: 0.85rem;
+      border: 1px solid var(--gold-dim);
+      background: rgba(20, 24, 32, 0.7);
+      box-shadow: inset 0 0 16px rgba(197, 160, 89, 0.04);
+    }
+    .panel h3 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+    .role-badge {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: #f0d9a0;
+      text-shadow: 0 0 10px rgba(197, 160, 89, 0.5);
+    }
+    .timer {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--blood-glow);
+      text-align: center;
+      text-shadow: 0 0 16px rgba(196, 30, 30, 0.5);
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+    .log {
+      font-size: 0.78rem;
+      color: #a8aeb8;
+      max-height: 140px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+    .log div { margin-bottom: 0.25rem; border-bottom: 1px solid rgba(197,160,89,0.1); padding-bottom: 0.2rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .actions button { flex: 1 1 auto; min-width: 40%; font-size: 0.75rem; padding: 0.55rem 0.6rem; }
+
+    .target-list { display: flex; flex-direction: column; gap: 0.35rem; }
+    .target-list button {
+      text-align: left;
+      text-transform: none;
+      font-family: var(--font-body);
+      letter-spacing: 0;
+    }
+
+    /* Modal overlays */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 6, 10, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: fadeIn 0.25s ease;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      width: min(440px, 100%);
+      padding: 1.5rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: fadeRise 0.35s ease;
+    }
+    .modal-card h2 {
+      font-family: var(--font-display);
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      font-size: 1.15rem;
+    }
+    .math-q {
+      margin: 0.75rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--gold-dim);
+      background: #0a0d12;
+    }
+    .math-q .prompt {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .math-row { display: flex; gap: 0.5rem; }
+    .math-row input { flex: 1; }
+    .status-bar {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      border-top: 1px solid var(--gold-dim);
+      color: #9aa0aa;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; text-shadow: 0 0 28px rgba(196, 30, 30, 0.8); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    A) Default Worker WebSocket base URL (no path). Override after deploy, e.g.:
+       wss://toxic-wolf-killer.<account>.workers.dev
+    B) Login form also lets you paste a server URL to override this constant.
+  -->
+  <script>
+    const WORKER_WS_URL = "wss://toxic-wolf-killer.kenneth-grbo.workers.dev";
+  </script>
+
+  <button type="button" class="lang-toggle metal-border" id="btn-lang" aria-label="Language">EN</button>
+
+  <div id="app">
+    <!-- LOGIN -->
+    <section id="screen-login">
+      <div class="login-card metal-border">
+        <div class="brand">
+          <h1 id="t-brand">Toxic Wolf Killer</h1>
+          <p id="t-tagline">面殺電子法官 · 暗夜哥德即時同步</p>
+        </div>
+        <div class="field">
+          <label id="t-nick-label" for="inp-nick">暱稱</label>
+          <input id="inp-nick" maxlength="12" autocomplete="nickname" placeholder="NightWalker" />
+        </div>
+        <div class="field">
+          <label id="t-room-label" for="inp-room">4 位數房號</label>
+          <input id="inp-room" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="1337" />
+        </div>
+        <div class="field">
+          <label id="t-server-label" for="inp-server">伺服器網址（可選，覆寫預設）</label>
+          <input id="inp-server" placeholder="wss://your-worker.workers.dev" />
+        </div>
+        <div class="login-actions">
+          <button type="button" class="primary" id="btn-join" id-label="join">加入／建立房間</button>
+        </div>
+        <p class="hint" id="t-hint">無需註冊。輸入相同暱稱＋房號可在 5 分鐘內斷線重連並恢復身份。</p>
+        <div class="error-banner" id="login-error"></div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="screen-game">
+      <header class="topbar">
+        <div>
+          <div class="room" id="room-display">ROOM ----</div>
+          <div class="phase" id="phase-display">—</div>
+        </div>
+        <div class="player-chips" id="player-chips"></div>
+        <button type="button" id="btn-lang-2" style="padding:0.35rem 0.6rem;font-size:0.7rem;">EN</button>
+      </header>
+      <div class="main">
+        <div class="canvas-wrap">
+          <div class="zone-labels" id="zone-labels">
+            <span id="label-ready">就緒區 READY</span>
+            <span id="label-wait">待命區 WAITING</span>
+          </div>
+          <canvas id="map"></canvas>
+          <div class="dpad" id="dpad">
+            <button type="button" class="up" data-dx="0" data-dy="-1">▲</button>
+            <button type="button" class="left" data-dx="-1" data-dy="0">◀</button>
+            <button type="button" class="right" data-dx="1" data-dy="0">▶</button>
+            <button type="button" class="down" data-dx="0" data-dy="1">▼</button>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="side-scroll" id="side-panel">
+            <!-- filled by JS -->
+          </div>
+        </aside>
+      </div>
+      <div class="status-bar">
+        <span id="conn-status">● connecting</span>
+        <span id="you-info"></span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Math modal -->
+  <div class="modal" id="modal-math" role="dialog" aria-modal="true">
+    <div class="modal-card metal-border">
+      <h2 id="t-math-title">算術防窺</h2>
+      <p id="t-math-desc" style="font-size:0.85rem;color:#a8aeb8;margin-bottom:0.5rem;"></p>
+      <div id="math-body"></div>
+    </div>
+  </div>
+
+  <!-- Shot modal -->
+  <div class="modal" id="modal-shot" role="dialog">
+    <div class="modal-card metal-border">
+      <h2 id="t-shot-title">開槍帶走一人</h2>
+      <div class="target-list" id="shot-targets"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    /* ═══════════════ i18n ═══════════════ */
+    const I18N = {
+      zh: {
+        brand: "Toxic Wolf Killer",
+        tagline: "面殺電子法官 · 暗夜哥德即時同步",
+        nick: "暱稱",
+        room: "4 位數房號",
+        server: "伺服器網址（可選，覆寫預設）",
+        join: "加入／建立房間",
+        hint: "無需註冊。輸入相同暱稱＋房號可在 5 分鐘內斷線重連並恢復身份。",
+        readyZone: "就緒區 READY",
+        waitZone: "待命區 WAITING",
+        yourRole: "你的身份",
+        unknown: "尚未配牌",
+        phase: {
+          lobby: "大廳 · 走到就緒區",
+          night_ready: "天黑確認",
+          night_wolf: "夜晚 · 狼人",
+          night_witch: "夜晚 · 女巫",
+          night_seer: "夜晚 · 預言家",
+          dawn: "清晨結算",
+          last_words: "遺言",
+          day_speak: "白天發言",
+          day_vote: "白天投票",
+          pk_speak: "PK 發言",
+          pk_vote: "PK 投票",
+          hunter_shot: "開槍",
+          game_over: "遊戲結束",
+        },
+        roles: {
+          wolf: "狼人",
+          wolf_king: "狼王",
+          seer: "預言家",
+          witch: "女巫",
+          hunter: "獵人",
+          villager: "村民",
+        },
+        start: "開始遊戲",
+        nightReady: "確認入夜／就緒",
+        endSpeak: "結束發言",
+        vote: "投票放逐",
+        abstain: "棄票",
+        rematch: "再來一局",
+        ackDawn: "已知曉，繼續",
+        wolfPick: "選擇襲擊目標",
+        witchPanel: "女巫行動",
+        save: "使用解藥救他",
+        skipSave: "不救",
+        poison: "使用毒藥",
+        skipPoison: "不用毒",
+        confirmWitch: "確認行動",
+        seerPick: "查驗一名玩家",
+        mathTitle: "算術防窺",
+        mathDesc: "答錯超過 2 次將於清晨中毒身亡且不可開槍。",
+        submit: "提交",
+        shotTitle: "開槍帶走一人",
+        voteMode: "投票模式",
+        electronic: "電子投票",
+        manual: "手動放逐",
+        manualExile: "手動指定放逐",
+        peace: "平安夜（不放逐）",
+        timer: "發言倒數",
+        log: "事件紀錄",
+        winGood: "好人陣營勝利",
+        winWolf: "狼人陣營勝利",
+        reveal: "身份揭曉",
+        poisonCount: "昨晚中毒身亡",
+        deaths: "死訊",
+        none: "無人死亡",
+        connecting: "連線中…",
+        connected: "已連線",
+        disconnected: "已斷線，重連中…",
+        host: "房主",
+        alive: "存活",
+        dead: "死亡",
+        good: "好人",
+        wolfAlign: "狼人",
+        wrong: "錯誤次數",
+        needPlayers: "就緒 5–12 人且待命為 0 方可開始",
+      },
+      en: {
+        brand: "Toxic Wolf Killer",
+        tagline: "Electronic Judge for In-Person Werewolf",
+        nick: "Nickname",
+        room: "4-digit Room ID",
+        server: "Server URL (optional override)",
+        join: "Join / Create Room",
+        hint: "No signup. Same nickname + room reconnects within 5 minutes.",
+        readyZone: "READY",
+        waitZone: "WAITING",
+        yourRole: "Your Role",
+        unknown: "Not dealt yet",
+        phase: {
+          lobby: "Lobby · walk to Ready",
+          night_ready: "Night Ready Check",
+          night_wolf: "Night · Werewolves",
+          night_witch: "Night · Witch",
+          night_seer: "Night · Seer",
+          dawn: "Dawn",
+          last_words: "Last Words",
+          day_speak: "Day Speech",
+          day_vote: "Day Vote",
+          pk_speak: "PK Speech",
+          pk_vote: "PK Vote",
+          hunter_shot: "Gunshot",
+          game_over: "Game Over",
+        },
+        roles: {
+          wolf: "Werewolf",
+          wolf_king: "Wolf King",
+          seer: "Seer",
+          witch: "Witch",
+          hunter: "Hunter",
+          villager: "Villager",
+        },
+        start: "Start Game",
+        nightReady: "Confirm Night Ready",
+        endSpeak: "End Speech",
+        vote: "Vote to Exile",
+        abstain: "Abstain",
+        rematch: "Play Again",
+        ackDawn: "Acknowledged",
+        wolfPick: "Choose attack target",
+        witchPanel: "Witch Actions",
+        save: "Use Antidote",
+        skipSave: "Don't save",
+        poison: "Use Poison",
+        skipPoison: "No poison",
+        confirmWitch: "Confirm",
+        seerPick: "Inspect a player",
+        mathTitle: "Anti-Peek Math",
+        mathDesc: "More than 2 wrong answers → math poison at dawn (no gun).",
+        submit: "Submit",
+        shotTitle: "Shoot someone",
+        voteMode: "Vote Mode",
+        electronic: "Electronic",
+        manual: "Manual Exile",
+        manualExile: "Host Exile Pick",
+        peace: "Peaceful night (no exile)",
+        timer: "Speech Timer",
+        log: "Event Log",
+        winGood: "Village Wins",
+        winWolf: "Werewolves Win",
+        reveal: "Role Reveal",
+        poisonCount: "Poison deaths last night",
+        deaths: "Deaths",
+        none: "No deaths",
+        connecting: "Connecting…",
+        connected: "Connected",
+        disconnected: "Disconnected, reconnecting…",
+        host: "Host",
+        alive: "Alive",
+        dead: "Dead",
+        good: "Good",
+        wolfAlign: "Wolf",
+        wrong: "Wrong",
+        needPlayers: "Need 5–12 ready and 0 waiting to start",
+      },
+    };
+
+    let lang = localStorage.getItem("twk_lang") || "zh";
+    const t = () => I18N[lang];
+
+    function applyStaticI18n() {
+      const L = t();
+      document.getElementById("t-brand").textContent = L.brand;
+      document.getElementById("t-tagline").textContent = L.tagline;
+      document.getElementById("t-nick-label").textContent = L.nick;
+      document.getElementById("t-room-label").textContent = L.room;
+      document.getElementById("t-server-label").textContent = L.server;
+      document.getElementById("btn-join").textContent = L.join;
+      document.getElementById("t-hint").textContent = L.hint;
+      document.getElementById("label-ready").textContent = L.readyZone;
+      document.getElementById("label-wait").textContent = L.waitZone;
+      document.getElementById("t-math-title").textContent = L.mathTitle;
+      document.getElementById("t-math-desc").textContent = L.mathDesc;
+      document.getElementById("t-shot-title").textContent = L.shotTitle;
+      document.getElementById("btn-lang").textContent = lang === "zh" ? "EN" : "中文";
+      document.getElementById("btn-lang-2").textContent = lang === "zh" ? "EN" : "中文";
+      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    }
+
+    function toggleLang() {
+      lang = lang === "zh" ? "en" : "zh";
+      localStorage.setItem("twk_lang", lang);
+      applyStaticI18n();
+      if (state) renderAll();
+    }
+    document.getElementById("btn-lang").onclick = toggleLang;
+    document.getElementById("btn-lang-2").onclick = toggleLang;
+    applyStaticI18n();
+
+    /* ═══════════════ State ═══════════════ */
+    let ws = null;
+    let state = null;
+    let myId = null;
+    let nickname = "";
+    let roomId = "";
+    let serverBase = WORKER_WS_URL;
+    let reconnectTimer = null;
+    let intentionalClose = false;
+    let mePos = { x: 0.85, y: 0.5 };
+    let animPlayers = new Map(); // id -> {x,y} for lerp
+    let timerIv = null;
+
+    const canvas = document.getElementById("map");
+    const ctx = canvas.getContext("2d");
+
+    /* ═══════════════ WebSocket ═══════════════ */
+    function wsUrl() {
+      let base = (document.getElementById("inp-server").value.trim() || serverBase).replace(/\/$/, "");
+      if (base.startsWith("https://")) base = "wss://" + base.slice(8);
+      if (base.startsWith("http://")) base = "ws://" + base.slice(7);
+      if (!base.includes("/ws")) base += "/ws";
+      return `${base}?room=${encodeURIComponent(roomId)}`;
+    }
+
+    function connect() {
+      setConn(t().connecting);
+      intentionalClose = false;
+      try {
+        ws = new WebSocket(wsUrl());
+      } catch (e) {
+        showLoginError(e.message);
+        return;
+      }
+      ws.onopen = () => {
+        setConn(t().connected);
+        ws.send(JSON.stringify({ type: "join", nickname }));
+      };
+      ws.onmessage = (ev) => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch { return; }
+        handleMsg(msg);
+      };
+      ws.onclose = () => {
+        setConn(t().disconnected);
+        if (!intentionalClose) scheduleReconnect();
+      };
+      ws.onerror = () => {
+        showLoginError(lang === "zh" ? "連線失敗，請檢查伺服器網址" : "Connection failed — check server URL");
+      };
+    }
+
+    function scheduleReconnect() {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connect, 1500);
+    }
+
+    function send(obj) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+    }
+
+    function setConn(text) {
+      document.getElementById("conn-status").textContent = "● " + text;
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById("login-error");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function handleMsg(msg) {
+      if (msg.type === "error") {
+        if (!state) showLoginError(msg.message);
+        else flashSideError(msg.message);
+        return;
+      }
+      if (msg.type === "joined") {
+        myId = msg.playerId;
+        document.getElementById("screen-login").style.display = "none";
+        document.getElementById("screen-game").classList.add("active");
+        resizeCanvas();
+        return;
+      }
+      if (msg.type === "seer_result") {
+        // also in state
+        return;
+      }
+      if (msg.type === "state") {
+        state = msg.state;
+        if (state.you) myId = state.you.id;
+        // sync local pos
+        const me = state.players.find((p) => p.id === myId);
+        if (me) mePos = { x: me.x, y: me.y };
+        for (const p of state.players) {
+          if (!animPlayers.has(p.id)) animPlayers.set(p.id, { x: p.x, y: p.y });
+        }
+        renderAll();
+        maybeShowMath();
+        maybeShowShot();
+      }
+    }
+
+    function flashSideError(m) {
+      const el = document.createElement("div");
+      el.style.cssText = "color:#ffb4b4;font-size:0.8rem;border:1px solid #8b0000;padding:0.4rem;";
+      el.textContent = m;
+      document.getElementById("side-panel").prepend(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    /* ═══════════════ Login ═══════════════ */
+    document.getElementById("btn-join").onclick = () => {
+      nickname = document.getElementById("inp-nick").value.trim();
+      roomId = document.getElementById("inp-room").value.trim();
+      if (!nickname) return showLoginError(lang === "zh" ? "請輸入暱稱" : "Enter nickname");
+      if (!/^\d{4}$/.test(roomId)) return showLoginError(lang === "zh" ? "房號須為 4 位數字" : "Room must be 4 digits");
+      const override = document.getElementById("inp-server").value.trim();
+      if (override) serverBase = override;
+      localStorage.setItem("twk_nick", nickname);
+      localStorage.setItem("twk_room", roomId);
+      if (override) localStorage.setItem("twk_server", override);
+      document.getElementById("login-error").classList.remove("show");
+      connect();
+    };
+    document.getElementById("inp-nick").value = localStorage.getItem("twk_nick") || "";
+    document.getElementById("inp-room").value = localStorage.getItem("twk_room") || "";
+    document.getElementById("inp-server").value = localStorage.getItem("twk_server") || "";
+
+    /* ═══════════════ Canvas lobby / map ═══════════════ */
+    function resizeCanvas() {
+      const wrap = canvas.parentElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function draw() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      // Divider
+      const mid = w * 0.5;
+      ctx.strokeStyle = "rgba(197,160,89,0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(mid, 16);
+      ctx.lineTo(mid, h - 16);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Atmosphere orbs
+      ctx.fillStyle = "rgba(139,0,0,0.08)";
+      ctx.beginPath();
+      ctx.arc(w * 0.25, h * 0.5, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(197,160,89,0.05)";
+      ctx.beginPath();
+      ctx.arc(w * 0.75, h * 0.5, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!state) return;
+      for (const p of state.players) {
+        let ap = animPlayers.get(p.id) || { x: p.x, y: p.y };
+        ap.x += (p.x - ap.x) * 0.18;
+        ap.y += (p.y - ap.y) * 0.18;
+        animPlayers.set(p.id, ap);
+        const px = ap.x * w;
+        const py = ap.y * h;
+        drawAvatar(px, py, p);
+      }
+    }
+
+    function drawAvatar(x, y, p) {
+      const r = 22;
+      // glow
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r + 10);
+      g.addColorStop(0, p.color);
+      g.addColorStop(1, "transparent");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#0b0c10";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = p.alive === false ? "#555" : p.color;
+      ctx.stroke();
+
+      // inner ring
+      ctx.beginPath();
+      ctx.arc(x, y, r - 5, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(197,160,89,0.5)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // initial
+      ctx.fillStyle = p.alive === false ? "#777" : "#f0e6d0";
+      ctx.font = "bold 14px Cinzel, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((p.nickname || "?")[0].toUpperCase(), x, y);
+
+      // name
+      ctx.font = "12px 'Noto Serif TC', serif";
+      ctx.fillStyle = p.id === myId ? varGold() : "#c5c6c7";
+      ctx.fillText(p.nickname + (p.seat ? ` #${p.seat}` : ""), x, y + r + 14);
+
+      if (p.id === myId) {
+        ctx.strokeStyle = varGold();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (!p.connected) {
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    function varGold() { return "#c5a059"; }
+
+    (function loop() {
+      draw();
+      requestAnimationFrame(loop);
+    })();
+
+    /* Movement */
+    function moveTo(nx, ny) {
+      mePos.x = Math.min(0.98, Math.max(0.02, nx));
+      mePos.y = Math.min(0.95, Math.max(0.05, ny));
+      send({ type: "move", x: mePos.x, y: mePos.y });
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!state || state.phase !== "lobby") return;
+      const rect = canvas.getBoundingClientRect();
+      moveTo((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+    });
+    document.getElementById("dpad").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || !state || state.phase !== "lobby") return;
+      const step = 0.05;
+      moveTo(mePos.x + Number(btn.dataset.dx) * step, mePos.y + Number(btn.dataset.dy) * step);
+    });
+
+    /* ═══════════════ UI render ═══════════════ */
+    function renderAll() {
+      if (!state) return;
+      const L = t();
+      document.getElementById("room-display").textContent = `ROOM ${state.roomId}`;
+      document.getElementById("phase-display").textContent = L.phase[state.phase] || state.phase;
+      document.getElementById("dpad").style.display = state.phase === "lobby" ? "grid" : "none";
+      document.getElementById("zone-labels").style.display = state.phase === "lobby" ? "flex" : "none";
+
+      const chips = document.getElementById("player-chips");
+      chips.innerHTML = state.players.map((p) => {
+        const cls = [!p.alive ? "dead" : "", !p.connected ? "offline" : ""].filter(Boolean).join(" ");
+        return `<span class="chip ${cls}"><span class="dot" style="background:${p.color};color:${p.color}"></span>${esc(p.nickname)}${p.isHost ? " ★" : ""}</span>`;
+      }).join("");
+
+      const you = state.you;
+      document.getElementById("you-info").textContent = you
+        ? `${you.role ? L.roles[you.role] : L.unknown} · ${you.alive ? L.alive : L.dead}`
+        : "";
+
+      renderSide();
+      updateTimer();
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function nameOf(id) {
+      return state.players.find((p) => p.id === id)?.nickname || id;
+    }
+
+    function renderSide() {
+      const L = t();
+      const s = state;
+      const you = s.you;
+      let html = "";
+
+      // Role
+      html += `<div class="panel"><h3>${L.yourRole}</h3><div class="role-badge">${you?.role ? L.roles[you.role] : L.unknown}</div></div>`;
+
+      // Timer
+      if (s.day?.speakEndsAt && ["day_speak","pk_speak","last_words"].includes(s.phase)) {
+        const speaker = nameOf(s.day.currentSpeaker);
+        html += `<div class="panel"><h3>${L.timer} · ${esc(speaker)}</h3><div class="timer" id="timer-num">--</div>
+          <div class="actions" style="margin-top:0.5rem"><button type="button" id="act-end-speak">${L.endSpeak}</button></div></div>`;
+      }
+
+      // Lobby host start
+      if (s.phase === "lobby") {
+        html += `<div class="panel"><h3>${L.needPlayers}</h3>`;
+        if (you?.canStart) {
+          html += `<div class="actions"><button type="button" class="primary" id="act-start">${L.start}</button></div>`;
+        }
+        html += `</div>`;
+      }
+
+      if (s.phase === "night_ready" && you?.alive) {
+        html += `<div class="panel"><h3>${L.phase.night_ready}</h3>
+          <div class="actions"><button type="button" class="primary" id="act-night-ready">${L.nightReady}</button></div></div>`;
+      }
+
+      // Wolf
+      if (s.phase === "night_wolf" && you?.alive && s.night?.aliveTargets && !s.math) {
+        html += `<div class="panel"><h3>${L.wolfPick}</h3><div class="target-list">`;
+        for (const tg of s.night.aliveTargets) {
+          html += `<button type="button" data-wolf="${tg.id}">#${tg.seat} ${esc(tg.nickname)}</button>`;
+        }
+        html += `</div>`;
+        if (s.night.wolfVotes) {
+          html += `<p style="font-size:0.75rem;margin-top:0.5rem;color:#a8aeb8">`;
+          for (const [voter, tgt] of Object.entries(s.night.wolfVotes)) {
+            html += `${esc(nameOf(voter))} → ${esc(nameOf(tgt))}<br/>`;
+          }
+          html += `</p>`;
+        }
+        html += `</div>`;
+      }
+
+      // Witch
+      if (s.phase === "night_witch" && you?.role === "witch" && you.alive && s.night && !s.math) {
+        const victim = s.night.wolfTarget ? nameOf(s.night.wolfTarget) : "—";
+        html += `<div class="panel"><h3>${L.witchPanel}</h3>
+          <p style="font-size:0.85rem;margin-bottom:0.5rem">${L.deaths}: <b>${esc(victim)}</b></p>
+          <div class="actions">`;
+        if (s.night.witchHasAntidote && s.night.wolfTarget) {
+          html += `<button type="button" id="witch-save">${L.save}</button>`;
+        }
+        html += `<button type="button" id="witch-nosave">${L.skipSave}</button></div>`;
+        if (s.night.witchHasPoison) {
+          html += `<p style="margin-top:0.6rem;font-size:0.8rem">${L.poison}</p><div class="target-list" id="poison-list">`;
+          for (const tg of s.night.aliveTargets || []) {
+            html += `<button type="button" data-poison="${tg.id}">#${tg.seat} ${esc(tg.nickname)}</button>`;
+          }
+          html += `<button type="button" id="witch-nopoison">${L.skipPoison}</button></div>`;
+        } else {
+          html += `<div class="actions" style="margin-top:0.5rem"><button type="button" id="witch-done">${L.confirmWitch}</button></div>`;
+        }
+        html += `</div>`;
+        window.__witch = { save: false, poison: null, choseSave: false, chosePoison: !s.night.witchHasPoison };
+      }
+
+      // Seer
+      if (s.phase === "night_seer" && you?.role === "seer" && you.alive && s.night?.aliveTargets && !s.math) {
+        html += `<div class="panel"><h3>${L.seerPick}</h3><div class="target-list">`;
+        for (const tg of s.night.aliveTargets) {
+          html += `<button type="button" data-seer="${tg.id}">#${tg.seat} ${esc(tg.nickname)}</button>`;
+        }
+        html += `</div>`;
+        if (s.night.seerResult) {
+          const r = s.night.seerResult;
+          html += `<p style="margin-top:0.5rem;color:var(--gold)">${esc(r.nickname)} → ${r.alignment === "wolf" ? L.wolfAlign : L.good}</p>`;
+        }
+        html += `</div>`;
+      }
+
+      // Dawn
+      if (s.phase === "dawn") {
+        const deaths = (s.day.deaths || []).map((d) => nameOf(d.id));
+        html += `<div class="panel"><h3>${L.deaths}</h3>
+          <p>${deaths.length ? esc(deaths.join("、")) : L.none}</p>
+          <p style="margin-top:0.4rem;font-size:0.85rem">${L.poisonCount}: <b>${s.day.poisonDeathCount || 0}</b></p>
+          <div class="actions" style="margin-top:0.6rem"><button type="button" class="primary" id="act-ack-dawn">${L.ackDawn}</button></div></div>`;
+      }
+
+      // Day vote
+      if ((s.phase === "day_vote" || s.phase === "pk_vote") && you?.alive) {
+        if (s.voteMode === "manual" && s.phase === "day_vote" && you.id === s.hostId) {
+          html += `<div class="panel"><h3>${L.manualExile}</h3><div class="target-list">`;
+          for (const p of s.players.filter((x) => x.alive)) {
+            html += `<button type="button" data-manual="${p.id}">#${p.seat} ${esc(p.nickname)}</button>`;
+          }
+          html += `<button type="button" id="act-peace">${L.peace}</button></div></div>`;
+        } else if (s.voteMode === "electronic" || s.phase === "pk_vote") {
+          const targets = s.phase === "pk_vote"
+            ? s.players.filter((p) => s.day.pkCandidates.includes(p.id))
+            : s.players.filter((p) => p.alive && p.id !== you.id);
+          html += `<div class="panel"><h3>${L.vote}</h3><div class="target-list">`;
+          for (const p of targets) {
+            html += `<button type="button" data-vote="${p.id}">#${p.seat} ${esc(p.nickname)}</button>`;
+          }
+          html += `<button type="button" data-vote="abstain">${L.abstain}</button></div>`;
+          if (s.day.votes?.tally) {
+            html += `<p style="font-size:0.75rem;margin-top:0.4rem">`;
+            for (const [id, c] of Object.entries(s.day.votes.tally)) {
+              html += `${esc(nameOf(id))}: ${c}<br/>`;
+            }
+            html += `</p>`;
+          }
+          html += `</div>`;
+        }
+      }
+
+      // Host vote mode
+      if (you?.id === s.hostId && ["day_speak","day_vote","lobby"].includes(s.phase)) {
+        html += `<div class="panel"><h3>${L.voteMode}</h3><div class="actions">
+          <button type="button" id="mode-elec" class="${s.voteMode==='electronic'?'primary':''}">${L.electronic}</button>
+          <button type="button" id="mode-man" class="${s.voteMode==='manual'?'primary':''}">${L.manual}</button>
+        </div></div>`;
+      }
+
+      // Game over
+      if (s.phase === "game_over") {
+        html += `<div class="panel"><h3>${s.winner === "good" ? L.winGood : L.winWolf}</h3>`;
+        if (s.reveal) {
+          html += `<h3 style="margin-top:0.5rem">${L.reveal}</h3><div style="font-size:0.8rem">`;
+          for (const r of s.reveal) {
+            html += `${esc(r.nickname)} — ${L.roles[r.role] || r.role}<br/>`;
+          }
+          html += `</div>`;
+        }
+        if (you?.id === s.hostId) {
+          html += `<div class="actions" style="margin-top:0.75rem"><button type="button" class="primary" id="act-rematch">${L.rematch}</button></div>`;
+        }
+        html += `</div>`;
+      }
+
+      // Log
+      html += `<div class="panel"><h3>${L.log}</h3><div class="log">`;
+      for (const line of (s.log || []).slice().reverse()) {
+        html += `<div>${esc(line.msg)}</div>`;
+      }
+      html += `</div></div>`;
+
+      document.getElementById("side-panel").innerHTML = html;
+      bindSideActions();
+    }
+
+    let witchSave = false;
+    let witchPoison = null;
+
+    function bindSideActions() {
+      const $ = (id) => document.getElementById(id);
+      $("act-start")?.addEventListener("click", () => send({ type: "start_game" }));
+      $("act-night-ready")?.addEventListener("click", () => send({ type: "night_ready" }));
+      $("act-end-speak")?.addEventListener("click", () => send({ type: "end_speak" }));
+      $("act-ack-dawn")?.addEventListener("click", () => send({ type: "ack_dawn" }));
+      $("act-rematch")?.addEventListener("click", () => send({ type: "rematch" }));
+      $("act-peace")?.addEventListener("click", () => send({ type: "manual_exile", targetId: null }));
+      $("mode-elec")?.addEventListener("click", () => send({ type: "toggle_vote_mode", mode: "electronic" }));
+      $("mode-man")?.addEventListener("click", () => send({ type: "toggle_vote_mode", mode: "manual" }));
+
+      document.querySelectorAll("[data-wolf]").forEach((btn) => {
+        btn.onclick = () => send({ type: "wolf_vote", targetId: btn.dataset.wolf });
+      });
+      document.querySelectorAll("[data-seer]").forEach((btn) => {
+        btn.onclick = () => send({ type: "seer_check", targetId: btn.dataset.seer });
+      });
+      document.querySelectorAll("[data-vote]").forEach((btn) => {
+        btn.onclick = () => send({ type: "day_vote", targetId: btn.dataset.vote === "abstain" ? null : btn.dataset.vote });
+      });
+      document.querySelectorAll("[data-manual]").forEach((btn) => {
+        btn.onclick = () => send({ type: "manual_exile", targetId: btn.dataset.manual });
+      });
+
+      // Witch flow
+      $("witch-save")?.addEventListener("click", () => {
+        witchSave = true;
+        finishWitchIfReady();
+      });
+      $("witch-nosave")?.addEventListener("click", () => {
+        witchSave = false;
+        if (!state.night.witchHasPoison) {
+          send({ type: "witch_action", save: false, poisonTargetId: null });
+        } else {
+          // wait for poison choice — mark save decided via dataset
+          $("witch-save")?.setAttribute("disabled", "true");
+          $("witch-nosave")?.setAttribute("disabled", "true");
+        }
+      });
+      document.querySelectorAll("[data-poison]").forEach((btn) => {
+        btn.onclick = () => {
+          witchPoison = btn.dataset.poison;
+          send({ type: "witch_action", save: witchSave, poisonTargetId: witchPoison });
+        };
+      });
+      $("witch-nopoison")?.addEventListener("click", () => {
+        send({ type: "witch_action", save: witchSave, poisonTargetId: null });
+      });
+      $("witch-done")?.addEventListener("click", () => {
+        send({ type: "witch_action", save: witchSave, poisonTargetId: null });
+      });
+    }
+
+    function finishWitchIfReady() {
+      if (!state.night.witchHasPoison) {
+        send({ type: "witch_action", save: witchSave, poisonTargetId: null });
+      }
+    }
+
+    function updateTimer() {
+      clearInterval(timerIv);
+      const el = document.getElementById("timer-num");
+      if (!el || !state?.day?.speakEndsAt) return;
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((state.day.speakEndsAt - Date.now()) / 1000));
+        const n = document.getElementById("timer-num");
+        if (n) n.textContent = left + "s";
+      };
+      tick();
+      timerIv = setInterval(tick, 250);
+    }
+
+    /* Math modal */
+    function maybeShowMath() {
+      const modal = document.getElementById("modal-math");
+      if (!state?.math?.questions?.length) {
+        modal.classList.remove("show");
+        return;
+      }
+      const L = t();
+      const body = document.getElementById("math-body");
+      body.innerHTML = `<p style="font-size:0.8rem;color:#c5a059">${L.wrong}: ${state.math.wrong} / ${state.math.limit}</p>`;
+      for (const q of state.math.questions) {
+        const div = document.createElement("div");
+        div.className = "math-q";
+        div.innerHTML = `<div class="prompt">${esc(q.prompt)}</div>
+          <div class="math-row"><input type="number" data-qid="${q.id}" /><button type="button" data-submit="${q.id}">${L.submit}</button></div>`;
+        body.appendChild(div);
+      }
+      body.querySelectorAll("[data-submit]").forEach((btn) => {
+        btn.onclick = () => {
+          const inp = body.querySelector(`input[data-qid="${btn.dataset.submit}"]`);
+          send({ type: "math_answer", questionId: btn.dataset.submit, answer: Number(inp.value) });
+        };
+      });
+      modal.classList.add("show");
+    }
+
+    function maybeShowShot() {
+      const modal = document.getElementById("modal-shot");
+      if (state?.phase === "hunter_shot" && state.shotTargets) {
+        const list = document.getElementById("shot-targets");
+        list.innerHTML = state.shotTargets.map((p) =>
+          `<button type="button" data-shot="${p.id}">#${p.seat} ${esc(p.nickname)}</button>`
+        ).join("");
+        list.querySelectorAll("[data-shot]").forEach((btn) => {
+          btn.onclick = () => {
+            send({ type: "hunter_shoot", targetId: btn.dataset.shot });
+            modal.classList.remove("show");
+          };
+        });
+        modal.classList.add("show");
+      } else {
+        modal.classList.remove("show");
+      }
+    }
+
+    // Keepalive
+    setInterval(() => {
+      if (ws && ws.readyState === 1) ws.send("ping");
+    }, 25000);
+  })();
+  </script>
+</body>
+</html>
