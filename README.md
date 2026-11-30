@@ -77,15 +77,23 @@ const WORKER_WS_URL = "wss://toxic-wolf-killer.<你的子網域>.workers.dev";
 
 預設房號為 `3141`（登入頁可改）。
 
-### GitHub Pages
+### Netlify（建議給玩家用的前端網址）
 
-1. 推送到 `main`
-2. Repo → **Settings → Pages** → Source: Deploy from branch → `main` / `/ (root)`
-3. 開啟 `https://<user>.github.io/<repo>/`
+不需暴露 `github.io` 帳號路徑。連上 Netlify 後玩家開的是 `https://<站名>.netlify.app`（或自訂網域）。
 
-### Cloudflare Pages / Netlify
+1. [Netlify](https://app.netlify.com) → **Add new site → Import an existing project**
+2. 連接 GitHub 的 `toxic_wolf_killer`（或手動拖曳上傳整個資料夾）
+3. Build settings：Build command 可留空／用 repo 內 `netlify.toml`；**Publish directory** = `.`（根目錄）
+4. Deploy 後把站點網址分享給朋友即可；WebSocket 已寫在 `index.html` 的 `WORKER_WS_URL`
 
-上傳或連接本 repo，發佈根目錄的 `index.html` 即可（純靜態，無 build）。
+### GitHub Pages（可選）
+
+Repo → **Settings → Pages** → `main` / `/ (root)` → `https://<user>.github.io/<repo>/`  
+注意：此網址會帶出 GitHub 使用者名稱。
+
+### Cloudflare Pages
+
+連接同一 repo，發佈根目錄靜態檔即可。
 
 ## 3. 遊玩流程（面殺）
 

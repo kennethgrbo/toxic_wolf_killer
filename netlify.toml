@@ -1,0 +1,12 @@
+# Static frontend only — game realtime stays on Cloudflare Workers.
+[build]
+  publish = "."
+  # No build step; ship index.html as-is
+  command = "echo 'static site'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
