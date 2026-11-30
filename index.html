@@ -402,11 +402,7 @@
   </style>
 </head>
 <body>
-  <!--
-    A) Default Worker WebSocket base URL (no path). Override after deploy, e.g.:
-       wss://toxic-wolf-killer.<account>.workers.dev
-    B) Login form also lets you paste a server URL to override this constant.
-  -->
+  <!-- Worker WebSocket base URL (no path). Change only when you redeploy the Worker. -->
   <script>
     const WORKER_WS_URL = "wss://toxic-wolf-killer.kenneth-grbo.workers.dev";
   </script>
@@ -427,16 +423,12 @@
         </div>
         <div class="field">
           <label id="t-room-label" for="inp-room">4 位數房號</label>
-          <input id="inp-room" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="1337" />
-        </div>
-        <div class="field">
-          <label id="t-server-label" for="inp-server">伺服器網址（可選，覆寫預設）</label>
-          <input id="inp-server" placeholder="wss://your-worker.workers.dev" />
+          <input id="inp-room" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="3141" placeholder="3141" />
         </div>
         <div class="login-actions">
           <button type="button" class="primary" id="btn-join" id-label="join">加入／建立房間</button>
         </div>
-        <p class="hint" id="t-hint">無需註冊。輸入相同暱稱＋房號可在 5 分鐘內斷線重連並恢復身份。</p>
+        <p class="hint" id="t-hint">無需註冊。預設房號 3141；輸入相同暱稱可在 5 分鐘內斷線重連並恢復身份。</p>
         <div class="error-banner" id="login-error"></div>
       </div>
     </section>
@@ -504,9 +496,8 @@
         tagline: "面殺電子法官 · 暗夜哥德即時同步",
         nick: "暱稱",
         room: "4 位數房號",
-        server: "伺服器網址（可選，覆寫預設）",
         join: "加入／建立房間",
-        hint: "無需註冊。輸入相同暱稱＋房號可在 5 分鐘內斷線重連並恢復身份。",
+        hint: "無需註冊。預設房號 3141；輸入相同暱稱可在 5 分鐘內斷線重連並恢復身份。",
         readyZone: "就緒區 READY",
         waitZone: "待命區 WAITING",
         yourRole: "你的身份",
@@ -582,9 +573,8 @@
         tagline: "Electronic Judge for In-Person Werewolf",
         nick: "Nickname",
         room: "4-digit Room ID",
-        server: "Server URL (optional override)",
         join: "Join / Create Room",
-        hint: "No signup. Same nickname + room reconnects within 5 minutes.",
+        hint: "No signup. Default room 3141; same nickname reconnects within 5 minutes.",
         readyZone: "READY",
         waitZone: "WAITING",
         yourRole: "Your Role",
@@ -666,7 +656,6 @@
       document.getElementById("t-tagline").textContent = L.tagline;
       document.getElementById("t-nick-label").textContent = L.nick;
       document.getElementById("t-room-label").textContent = L.room;
-      document.getElementById("t-server-label").textContent = L.server;
       document.getElementById("btn-join").textContent = L.join;
       document.getElementById("t-hint").textContent = L.hint;
       document.getElementById("label-ready").textContent = L.readyZone;
@@ -695,7 +684,6 @@
     let myId = null;
     let nickname = "";
     let roomId = "";
-    let serverBase = WORKER_WS_URL;
     let reconnectTimer = null;
     let intentionalClose = false;
     let mePos = { x: 0.85, y: 0.5 };
@@ -707,7 +695,7 @@
 
     /* ═══════════════ WebSocket ═══════════════ */
     function wsUrl() {
-      let base = (document.getElementById("inp-server").value.trim() || serverBase).replace(/\/$/, "");
+      let base = WORKER_WS_URL.replace(/\/$/, "");
       if (base.startsWith("https://")) base = "wss://" + base.slice(8);
       if (base.startsWith("http://")) base = "ws://" + base.slice(7);
       if (!base.includes("/ws")) base += "/ws";
@@ -803,20 +791,17 @@
     /* ═══════════════ Login ═══════════════ */
     document.getElementById("btn-join").onclick = () => {
       nickname = document.getElementById("inp-nick").value.trim();
-      roomId = document.getElementById("inp-room").value.trim();
+      roomId = document.getElementById("inp-room").value.trim() || "3141";
       if (!nickname) return showLoginError(lang === "zh" ? "請輸入暱稱" : "Enter nickname");
       if (!/^\d{4}$/.test(roomId)) return showLoginError(lang === "zh" ? "房號須為 4 位數字" : "Room must be 4 digits");
-      const override = document.getElementById("inp-server").value.trim();
-      if (override) serverBase = override;
       localStorage.setItem("twk_nick", nickname);
       localStorage.setItem("twk_room", roomId);
-      if (override) localStorage.setItem("twk_server", override);
+      localStorage.removeItem("twk_server");
       document.getElementById("login-error").classList.remove("show");
       connect();
     };
     document.getElementById("inp-nick").value = localStorage.getItem("twk_nick") || "";
-    document.getElementById("inp-room").value = localStorage.getItem("twk_room") || "";
-    document.getElementById("inp-server").value = localStorage.getItem("twk_server") || "";
+    document.getElementById("inp-room").value = localStorage.getItem("twk_room") || "3141";
 
     /* ═══════════════ Canvas lobby / map ═══════════════ */
     function resizeCanvas() {

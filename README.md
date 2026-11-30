@@ -67,13 +67,15 @@ npm run dev
 
 ## 2. 部署前端（靜態託管）
 
-### 設定 WebSocket 位址（A + B）
+### 設定 WebSocket 位址
 
-1. **常數 A**：編輯 `index.html` 頂部：
-   ```js
-   const WORKER_WS_URL = "wss://toxic-wolf-killer.<你的子網域>.workers.dev";
-   ```
-2. **輸入框 B**：登入頁「伺服器網址」可覆寫常數（方便換環境）。
+編輯 `index.html` 頂部常數（玩家畫面不需填伺服器）：
+
+```js
+const WORKER_WS_URL = "wss://toxic-wolf-killer.<你的子網域>.workers.dev";
+```
+
+預設房號為 `3141`（登入頁可改）。
 
 ### GitHub Pages
 
